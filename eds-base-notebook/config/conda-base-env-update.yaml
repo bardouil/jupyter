@@ -4,6 +4,7 @@ dependencies:
 
   ## Base Dependencies
   - ipywidgets
+  - debugpy
 
   ## Rclone for browsing s3 buckets
   - rclone
