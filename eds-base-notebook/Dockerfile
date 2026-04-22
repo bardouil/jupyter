@@ -51,7 +51,30 @@ RUN apt-get update --yes && \
         vim \
         curl \
         dos2unix \
-        tree &&\
+        tree \
+        libmunge2 &&\
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Build SLURM client at exact cluster version (22.05.11) to avoid protocol mismatch
+ARG SLURM_VERSION="22.05.11"
+RUN apt-get update --yes && \
+    apt-get install --yes --no-install-recommends \
+        build-essential \
+        libssl-dev \
+        libpam0g-dev \
+        libmunge-dev \
+        libnuma-dev \
+        perl && \
+    curl -fsSL "https://download.schedmd.com/slurm/slurm-${SLURM_VERSION}.tar.bz2" \
+        | tar -xj -C /tmp && \
+    cd "/tmp/slurm-${SLURM_VERSION}" && \
+    ./configure --prefix=/usr --sysconfdir=/etc/slurm --disable-debug --with-munge && \
+    make -j"$(nproc)" && \
+    make install && \
+    rm -rf "/tmp/slurm-${SLURM_VERSION}" && \
+    apt-get purge --yes build-essential libssl-dev libpam0g-dev libmunge-dev libnuma-dev perl && \
+    apt-get autoremove --yes && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
